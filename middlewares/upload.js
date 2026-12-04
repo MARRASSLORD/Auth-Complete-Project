@@ -1,0 +1,34 @@
+const multer = require('multer');
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, './uploads');
+  },
+  filename: (req, file, cb) => {
+    const date = Date.now();
+    const randomNumbers = Math.floor(Math.random() * 1E9);
+    const ext = file.originalname.split('.').pop();
+    const filename = `IMG-${date}-${randomNumbers}.${ext}`;
+    cb(null, filename);
+  }
+});
+
+const fileFilter = (req, file, cb) => {
+  if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/') || file.mimetype.startsWith('application/pdf')) {
+    cb(null, true);
+  } else {
+    cb(new Error('only images and videos allowed'));
+  }
+};
+
+const limits = {
+  fileSize: 1024 * 1024 * 5
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits
+});
+
+module.exports = upload;
